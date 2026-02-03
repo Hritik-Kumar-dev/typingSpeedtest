@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 export default function FuturisticKeyboard() {
   const [pressedKey, setPressedKey] = useState(null);
@@ -11,11 +11,73 @@ export default function FuturisticKeyboard() {
     ['Ctrl', 'Win', 'Alt', 'Space', 'Alt', 'Fn', 'Ctrl']
   ];
 
+  // Map keyboard keys to display names
+  const keyMap = {
+    'Backspace': 'Backspace',
+    'Tab': 'Tab',
+    'Enter': 'Enter',
+    'Shift': 'Shift',
+    'Control': 'Ctrl',
+    'Alt': 'Alt',
+    'CapsLock': 'Caps',
+    ' ': 'Space',
+    '`': '`',
+    '-': '-',
+    '=': '=',
+    '[': '[',
+    ']': ']',
+    '\\': '\\',
+    ';': ';',
+    "'": "'",
+    ',': ',',
+    '.': '.',
+    '/': '/'
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      let displayKey = event.key.toUpperCase();
+      
+      // Handle special keys
+      if (event.key === 'Backspace') displayKey = 'Backspace';
+      else if (event.key === 'Tab') displayKey = 'Tab';
+      else if (event.key === 'Enter') displayKey = 'Enter';
+      else if (event.key === 'Shift') displayKey = 'Shift';
+      else if (event.key === 'Control') displayKey = 'Ctrl';
+      else if (event.key === 'Alt') displayKey = 'Alt';
+      else if (event.key === 'CapsLock') displayKey = 'Caps';
+      else if (event.key === ' ') displayKey = 'Space';
+      else if (event.key === '`') displayKey = '`';
+      else if (event.key === '-' || event.key === '_') displayKey = '-';
+      else if (event.key === '=' || event.key === '+') displayKey = '=';
+      else if (event.key === '[' || event.key === '{') displayKey = '[';
+      else if (event.key === ']' || event.key === '}') displayKey = ']';
+      else if (event.key === '\\' || event.key === '|') displayKey = '\\';
+      else if (event.key === ';' || event.key === ':') displayKey = ';';
+      else if (event.key === "'" || event.key === '"') displayKey = "'";
+      else if (event.key === ',' || event.key === '<') displayKey = ',';
+      else if (event.key === '.' || event.key === '>') displayKey = '.';
+      else if (event.key === '/' || event.key === '?') displayKey = '/';
+
+      setPressedKey(displayKey);
+    };
+
+    const handleKeyUp = () => {
+      setPressedKey(null);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
+
   const handleKeyPress = (key) => {
     setPressedKey(key);
     setTimeout(() => setPressedKey(null), 200);
-    console.log(key);
-    
   };
 
   const getKeyWidth = (key) => {
@@ -29,15 +91,6 @@ export default function FuturisticKeyboard() {
 
   return (
     <div className="max-w-5xl mx-auto w-full p-5 ">
-        {/* <div className="mb-8 text-center">
-         
-          {pressedKey && (
-            <div className="mt-4 text-cyan-400 text-lg font-mono">
-              Key Pressed: <span className="text-white font-bold">{pressedKey}</span>
-            </div>
-          )}
-        </div> */}
-
        <div className="space-y-3">
             {keyboardLayout.map((row, rowIndex) => (
               <div key={rowIndex} className="flex justify-center gap-2">
@@ -54,7 +107,7 @@ export default function FuturisticKeyboard() {
                         ${getKeyWidth(key)}
                         h-14
                         relative
-                        bg-linear-to-b from-gray-700 to-gray-800
+                        bg-gradient-to-b from-gray-700 to-gray-800
                         hover:from-gray-600 hover:to-gray-700
                         active:from-gray-800 active:to-gray-900
                         rounded-lg
@@ -70,7 +123,7 @@ export default function FuturisticKeyboard() {
                         before:absolute
                         before:inset-0
                         before:rounded-lg
-                        before:bg-linear-to-b
+                        before:bg-gradient-to-b
                         before:from-white/10
                         before:to-transparent
                         before:opacity-0
@@ -89,7 +142,7 @@ export default function FuturisticKeyboard() {
                       {isPressed && (
                         <span className="absolute inset-0 bg-cyan-500/20 rounded-lg animate-pulse"></span>
                       )}
-                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-linear-to-r from-transparent via-cyan-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                      <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></span>
                     </button>
                   );
                 })}
@@ -97,6 +150,5 @@ export default function FuturisticKeyboard() {
             ))}
           </div>
         </div>
-
   );
 }
